@@ -10,9 +10,16 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
-// HTMLの部品を取得
+// HTMLの部品
 const title = document.getElementById("title");
 const content = document.getElementById("content");
+const author = document.getElementById("author");
+const publisher = document.getElementById("publisher");
+const releaseDate = document.getElementById("releaseDate");
+const genre = document.getElementById("genre");
+const synopsis = document.getElementById("synopsis");
+const recommendation = document.getElementById("recommendation");
+
 const sendButton = document.getElementById("sendButton");
 const message = document.getElementById("message");
 const adminNoticeList = document.getElementById("adminNoticeList");
@@ -21,10 +28,9 @@ const imageUploadButton = document.getElementById("imageUploadButton");
 const imageUploadMessage = document.getElementById("imageUploadMessage");
 const imagePreview = document.getElementById("imagePreview");
 
-// Cloudinaryでアップロードした画像のURL
 let uploadedImageUrl = "";
 
-// Cloudinaryの画像アップロード設定
+// Cloudinary設定
 const imageWidget = cloudinary.createUploadWidget(
   {
     cloudName: "m3vaioqa",
@@ -36,9 +42,8 @@ const imageWidget = cloudinary.createUploadWidget(
   },
   (error, result) => {
     if (error) {
-      console.error("画像のアップロードエラー:", error);
-      imageUploadMessage.textContent =
-        "画像をアップロードできませんでした。";
+      console.error("画像アップロードエラー:", error);
+      imageUploadMessage.textContent = "画像をアップロードできませんでした。";
       return;
     }
 
@@ -48,21 +53,18 @@ const imageWidget = cloudinary.createUploadWidget(
       imagePreview.src = uploadedImageUrl;
       imagePreview.style.display = "block";
 
-      imageUploadMessage.textContent =
-        "画像をアップロードしました。";
+      imageUploadMessage.textContent = "画像をアップロードしました。";
     }
   }
 );
 
-// 画像選択ボタン
+// 画像選択
 imageUploadButton.addEventListener("click", () => {
   imageWidget.open();
 });
 
-// 通知一覧を表示
+// 管理者用通知一覧
 async function showAdminNotices() {
-  if (!adminNoticeList) return;
-
   adminNoticeList.textContent = "通知を読み込んでいます...";
 
   try {
@@ -76,12 +78,7 @@ async function showAdminNotices() {
     notices.sort((a, b) => {
       const timeA = a.createdAt?.toMillis?.() ?? 0;
       const timeB = b.createdAt?.toMillis?.() ?? 0;
-
-      if (timeA !== timeB) {
-        return timeB - timeA;
-      }
-
-      return (b.date || "").localeCompare(a.date || "");
+      return timeB - timeA;
     });
 
     adminNoticeList.replaceChildren();
@@ -92,30 +89,24 @@ async function showAdminNotices() {
     }
 
     notices.forEach((notice) => {
-      const noticeElement = document.createElement("div");
-      noticeElement.className = "notice";
+      const card = document.createElement("div");
+      card.className = "notice";
 
-      const dateElement = document.createElement("p");
-      dateElement.className = "date";
-      dateElement.textContent = notice.date || "";
+      const heading = document.createElement("h3");
+      heading.textContent = notice.title || "タイトルなし";
 
-      const titleElement = document.createElement("h3");
-      titleElement.textContent = notice.title || "タイトルなし";
+      const intro = document.createElement("p");
+      intro.textContent = notice.content || "";
 
-      const contentElement = document.createElement("p");
-      contentElement.textContent = notice.content || "";
+      card.append(heading, intro);
 
-      noticeElement.append(dateElement, titleElement, contentElement);
-
-      // 画像がある通知だけ画像を表示
       if (notice.imageUrl) {
         const image = document.createElement("img");
         image.src = notice.imageUrl;
-        image.alt = notice.title || "お知らせの画像";
-        image.style.maxWidth = "100%";
+        image.alt = notice.title || "本の表紙";
+        image.style.maxWidth = "150px";
         image.style.height = "auto";
-        image.loading = "lazy";
-        noticeElement.appendChild(image);
+        card.appendChild(image);
       }
 
       const deleteButton = document.createElement("button");
@@ -130,29 +121,29 @@ async function showAdminNotices() {
           await deleteDoc(doc(db, "notices", notice.id));
           await showAdminNotices();
         } catch (error) {
-          console.error("通知の削除エラー:", error);
+          console.error(error);
           alert("通知を削除できませんでした。");
           deleteButton.disabled = false;
         }
       });
 
-      noticeElement.appendChild(deleteButton);
-      adminNoticeList.appendChild(noticeElement);
+      card.appendChild(deleteButton);
+      adminNoticeList.appendChild(card);
     });
+
   } catch (error) {
-    console.error("通知の読み込みエラー:", error);
-    adminNoticeList.textContent =
-      "通知を読み込めませんでした。Firebaseの設定や通信を確認してください。";
+    console.error("通知読み込みエラー:", error);
+    adminNoticeList.textContent = "通知を読み込めませんでした。";
   }
 }
 
-// 通知を送信
+// 通知送信
 sendButton.addEventListener("click", async () => {
   const titleText = title.value.trim();
   const contentText = content.value.trim();
 
   if (!titleText || !contentText) {
-    message.textContent = "タイトルと内容を入力してください。";
+    message.textContent = "通知タイトルと紹介文を入力してください。";
     return;
   }
 
@@ -163,15 +154,31 @@ sendButton.addEventListener("click", async () => {
     await addDoc(collection(db, "notices"), {
       title: titleText,
       content: contentText,
+
+      author: author.value.trim(),
+      publisher: publisher.value.trim(),
+      releaseDate: releaseDate.value,
+      genre: genre.value.trim(),
+      synopsis: synopsis.value.trim(),
+      recommendation: recommendation.value.trim(),
+
+      imageUrl: uploadedImageUrl,
+
       date: new Date().toLocaleDateString("ja-JP"),
-      createdAt: serverTimestamp(),
-      imageUrl: uploadedImageUrl
+      createdAt: serverTimestamp()
     });
 
+    // 入力欄をリセット
     title.value = "";
     content.value = "";
-    uploadedImageUrl = "";
+    author.value = "";
+    publisher.value = "";
+    releaseDate.value = "";
+    genre.value = "";
+    synopsis.value = "";
+    recommendation.value = "";
 
+    uploadedImageUrl = "";
     imagePreview.removeAttribute("src");
     imagePreview.style.display = "none";
     imageUploadMessage.textContent = "";
@@ -179,14 +186,14 @@ sendButton.addEventListener("click", async () => {
     message.textContent = "お知らせを送信しました！";
 
     await showAdminNotices();
+
   } catch (error) {
-    console.error("通知の送信エラー:", error);
-    message.textContent =
-      "送信できませんでした。Firebaseの設定や通信を確認してください。";
+    console.error("通知送信エラー:", error);
+    message.textContent = "送信できませんでした。";
   } finally {
     sendButton.disabled = false;
   }
 });
 
-// ページを開いたときに通知一覧を表示
+// ページを開いたとき
 showAdminNotices();
