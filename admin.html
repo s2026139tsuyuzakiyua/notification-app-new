@@ -1,119 +1,81 @@
+
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>管理者画面</title>
-
   <link rel="stylesheet" href="style.css">
-
 </head>
 
-  
-<script src="https://upload-widget.cloudinary.com/latest/global/all.js"></script>
-<script type="module" src="admin.js"></script>
-
 <body>
-
   <header>
-
     <h1>イノベーションハブ</h1>
-
     <p>管理者画面</p>
-
   </header>
 
-
   <main>
-
-
-    <!-- お知らせ作成 -->
-
     <section class="admin">
+      <h2>本のお知らせを作成</h2>
 
-      <h2>お知らせを作成</h2>
+      <label for="title">通知タイトル</label>
+      <input type="text" id="title" placeholder="例：おすすめの本を紹介！">
 
+      <label for="content">通知で表示する紹介文</label>
+      <textarea id="content" placeholder="一覧に表示する短い紹介文"></textarea>
 
-      <label for="title">
-        タイトル
-      </label>
+      <h3>本の詳細情報</h3>
 
-      <input
-        type="text"
-        id="title"
-        placeholder="例：おすすめの本のお知らせ"
+      <label for="author">著者</label>
+      <input type="text" id="author" placeholder="著者名">
+
+      <label for="publisher">出版社</label>
+      <input type="text" id="publisher" placeholder="出版社名">
+
+      <label for="releaseDate">発売日</label>
+      <input type="date" id="releaseDate">
+
+      <label for="genre">ジャンル</label>
+      <input type="text" id="genre" placeholder="例：小説、ミステリー">
+
+      <label for="synopsis">あらすじ</label>
+      <textarea id="synopsis" placeholder="本のあらすじを入力"></textarea>
+
+      <label for="recommendation">おすすめポイント</label>
+      <textarea id="recommendation" placeholder="この本の魅力を入力"></textarea>
+
+      <h3>本の表紙画像</h3>
+
+      <button type="button" id="imageUploadButton">
+        画像を選択する
+      </button>
+
+      <p id="imageUploadMessage"></p>
+
+      <img
+        id="imagePreview"
+        alt="画像プレビュー"
+        style="display:none; max-width:200px; height:auto; margin:10px 0;"
       >
-
-
-      <label for="content">
-        内容
-      </label>
-
-      <textarea
-        id="content"
-        placeholder="お知らせの内容を入力してください"
-      ></textarea>
-
-
-<label for="imageUploadButton">お知らせの画像（任意）</label>
-
-<button type="button" id="imageUploadButton">
-  画像を選択する
-</button>
-
-<p id="imageUploadMessage"></p>
-
-<img
-  id="imagePreview"
-  alt="画像プレビュー"
-  style="display: none; max-width: 100%; height: auto; margin: 10px 0;"
->
-      
 
       <button id="sendButton">
         お知らせを送信
       </button>
 
-
       <p id="message"></p>
-
     </section>
-
-
-    <!-- お知らせ一覧 -->
 
     <section>
-
       <h2>送信したお知らせ</h2>
-
-
       <div id="adminNoticeList"></div>
-
     </section>
-
-
   </main>
 
-
   <footer>
-
     <p>管理者専用ページ</p>
-
   </footer>
 
-
-  <script
-    type="module"
-    src="admin.js"
-  ></script>
-
+  <script src="https://upload-widget.cloudinary.com/latest/global/all.js"></script>
+  <script type="module" src="admin.js"></script>
 </body>
-
 </html>
